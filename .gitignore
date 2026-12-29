@@ -1,0 +1,12 @@
+# Raw Instagram downloads (5 GB, too big for GitHub)
+media/Instagram/
+
+# Scraped comments with usernames (private data)
+**/comments_*/
+dataset_*.json
+
+# Instaloader metadata
+*.json.xz
+
+# System files
+.DS_Store

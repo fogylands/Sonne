@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <link rel="stylesheet" href="index-v2.css"> 
+    <link rel="icon" href="data:,">
+<title>Junge Tat</title>
+</head>
+<body>
+
+<h1>Junge Tat Archive</h1>
+<p>Diese Webseite ist ein Archiv über die visuellen Methoden der Jungen Tat.</p>
+
+
+
+<div class="profile-filter">
+    <label for="profile-filter">Filtern nach Profil:</label>
+    <select id="profile-filter">
+        <option value="">Alle Profile</option>
+    </select>
+</div>
+
+<div id="archive" class="gallery"></div>
+<script src="sonne-images.js"></script>
+<script>
+    const archive = document.getElementById("archive");
+    const profileFilter = document.getElementById("profile-filter");
+    const getTimestamp = (path) => path.match(/(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})_UTC/);
+    const getProfile = (path) => path.split("/").slice(-2, -1)[0];
+
+    const sortedImages = window.archiveImages
+        .sort((a, b) => {
+            const timestampA = getTimestamp(a);
+            const timestampB = getTimestamp(b);
+            const timeA = `${timestampA[1]} ${timestampA[2]}`;
+            const timeB = `${timestampB[1]} ${timestampB[2]}`;
+            return timeA.localeCompare(timeB) || a.localeCompare(b);
+        });
+
+    [...new Set(sortedImages.map(getProfile))]
+        .sort((a, b) => a.localeCompare(b))
+        .forEach((profile) => {
+            const option = document.createElement("option");
+            option.value = profile;
+            option.textContent = profile;
+            profileFilter.appendChild(option);
+        });
+
+    const renderArchive = () => {
+        const selectedProfile = profileFilter.value;
+        const imagesByDate = new Map();
+        archive.replaceChildren();
+
+        sortedImages.forEach((path) => {
+            if (selectedProfile && getProfile(path) !== selectedProfile) {
+                return;
+            }
+            const [, date] = getTimestamp(path);
+            if (!imagesByDate.has(date)) {
+                imagesByDate.set(date, []);
+            }
+            imagesByDate.get(date).push(path);
+        });
+
+        imagesByDate.forEach((paths, date) => {
+            const dateGroup = document.createElement("section");
+            const heading = document.createElement("h2");
+            const row = document.createElement("div");
+            dateGroup.className = "date-group";
+            heading.textContent = date;
+            row.className = "date-images";
+
+            paths.forEach((path) => {
+                const [, date, time] = getTimestamp(path);
+                const account = getProfile(path);
+                const figure = document.createElement("figure");
+                const videoPath = window.archiveVideoMap[path];
+                const isVideo = Boolean(videoPath);
+                const media = document.createElement(isVideo ? "video" : "img");
+                const caption = document.createElement("figcaption");
+
+                if (isVideo) {
+                    media.src = videoPath;
+                    if (path !== videoPath) media.poster = path;
+                    media.controls = true;
+                    media.preload = path === videoPath ? "metadata" : "none";
+                    media.playsInline = true;
+                    media.setAttribute("aria-label", `${account}, uploaded ${date} ${time.replace(/-/g, ":")} UTC`);
+                    media.textContent = "Your browser does not support embedded videos.";
+                } else {
+                    media.src = path;
+                    media.alt = `${account}, uploaded ${date} ${time.replace(/-/g, ":")} UTC`;
+                    media.loading = "lazy";
+                }
+                caption.textContent = `${account} — ${time.replace(/-/g, ":")} UTC`;
+                figure.append(media, caption);
+                row.appendChild(figure);
+            });
+
+            dateGroup.append(heading, row);
+            archive.appendChild(dateGroup);
+        });
+    };
+
+    profileFilter.addEventListener("change", renderArchive);
+    renderArchive();
+</script>
+
+</body>
+</html>

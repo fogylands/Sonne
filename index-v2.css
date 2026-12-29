@@ -1,0 +1,59 @@
+img {
+    height: auto;
+}
+
+.gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.profile-filter {
+    margin: 1rem 0;
+}
+
+.profile-filter select {
+    margin-left: 0.5rem;
+}
+
+.date-group h2 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+}
+
+.date-images {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+figure {
+    flex: 0 0 140px;
+    margin: 0;
+}
+
+.date-images img {
+    display: block;
+    width: 100%;
+}
+
+.date-images video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+figcaption {
+    font-size: 0.75rem;
+}
+
+body{
+    background-color: black;
+    color: white;
+}
+
+a {
+    color: white;
+}

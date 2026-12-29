@@ -3,9 +3,24 @@
 # A Sonne .jpg becomes a video when a matching .mp4 exists: first next to it in Sonne,
 # then in another Sonne account, then in media/Instagram/<same account>/,
 # then in any other Instagram account (shared posts).
+# Videos from the Instagram download are copied into media/Videos/.
 # A Sonne .mp4 without a .jpg is listed on its own.
 cd "$(dirname "$0")"
 shopt -s nullglob
+RAW="media/Instagram"
+WEB="media/Videos"
+
+# Copies a video from the Instagram download into the site folder and returns the
+# new path, so the site does not depend on the 5 GB raw folder.
+# (Instagram videos are already 720p and small, so they are not re-encoded.)
+web_copy() {
+    local src="$1" dest="$WEB/${1#$RAW/}"
+    if [ ! -f "$dest" ]; then
+        mkdir -p "$(dirname "$dest")"
+        cp "$src" "$dest" || { echo "$src"; return; }
+    fi
+    echo "$dest"
+}
 
 entries=$(
     find media/Sonne -type f -name "*.jpg"
@@ -20,8 +35,8 @@ find_video() {
     account=$(basename "$(dirname "$path")")
     name=$(basename "$path" .jpg)
     for c in media/Sonne/*/"$name.mp4"; do echo "$c"; return; done
-    [ -f "media/Instagram/$account/$name.mp4" ] && { echo "media/Instagram/$account/$name.mp4"; return; }
-    for c in media/Instagram/*/"$name.mp4"; do echo "$c"; return; done
+    [ -f "media/Instagram/$account/$name.mp4" ] && { web_copy "media/Instagram/$account/$name.mp4"; return; }
+    for c in media/Instagram/*/"$name.mp4"; do web_copy "$c"; return; done
 }
 
 {
